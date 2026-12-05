@@ -2,7 +2,6 @@ package io.carloship.dungeon4j;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
@@ -103,7 +102,7 @@ public class DungeonLogic {
                 }
             }
 
-            if (bestFrom != null && bestTo != null) {
+            if (bestFrom != null) {
                 createGateAndDoors(bestFrom, bestTo);
                 connected.add(bestTo);
                 unconnected.removeValue(bestTo, true);
@@ -137,7 +136,7 @@ public class DungeonLogic {
         }
     }
 
-    public void render(SpriteBatch batch, ShapeRenderer sr) {
+    public void render(ShapeRenderer sr) {
         sr.begin(ShapeRenderer.ShapeType.Line);
         sr.setColor(Color.LIGHT_GRAY);
         for (Gate gate : gateArray) {
@@ -154,15 +153,19 @@ public class DungeonLogic {
 
         sr.setColor(Color.YELLOW);
         float doorSize = 4f;
+        var dcv = doorSize / 2f;
         for (Door door : doorArray) {
-            sr.rect(door.x - doorSize / 2f, door.y - doorSize / 2f, doorSize, doorSize);
+            var x = door.x - dcv;
+            var y = door.y - dcv;
+            sr.rect(x, y, doorSize, doorSize);
         }
+
         sr.end();
     }
 
     @Getter
     @AllArgsConstructor
-    public class Room {
+    public static class Room {
         private int size;
         private int startX, startY;
         private Color color;
@@ -175,7 +178,7 @@ public class DungeonLogic {
 
     @Getter
     @AllArgsConstructor
-    public class Gate {
+    public static class Gate {
         private Room from;
         private Room to;
         private Vector2 start;
@@ -185,7 +188,7 @@ public class DungeonLogic {
 
     @Getter
     @AllArgsConstructor
-    public class Door {
+    public static class Door {
         private Room room;
         private float x;
         private float y;
