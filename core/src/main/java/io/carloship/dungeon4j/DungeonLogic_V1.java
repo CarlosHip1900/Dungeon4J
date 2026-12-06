@@ -9,13 +9,9 @@ import com.badlogic.gdx.utils.Array;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
-import java.util.Random;
+import static io.carloship.dungeon4j.DungeonRule.*;
 
-public class DungeonLogic {
-
-    private static final Random RANDOM = new Random();
-    private static final int MAX_ATTEMPTS = 200;
-    private static final int ROOM_PADDING = 8;
+public class DungeonLogic_V1 {
 
     private final int roomIndex;
     private final int minRoomSize;
@@ -25,7 +21,7 @@ public class DungeonLogic {
     private final Array<Gate> gateArray;
     private final Array<Door> doorArray;
 
-    public DungeonLogic(int roomIndex, int minRoomSize, int maxRoomSize) {
+    public DungeonLogic_V1(int roomIndex, int minRoomSize, int maxRoomSize) {
         this.roomIndex = roomIndex;
         this.minRoomSize = minRoomSize;
         this.maxRoomSize = maxRoomSize;

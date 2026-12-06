@@ -9,13 +9,13 @@ public class Dungeon4J extends ApplicationAdapter {
 
     public static final Color BACKGROUND_COLOR = new Color(0.15f, 0.15f, 0.2f, 1f);
 
-    private DungeonLogic dungeonLogic;
+    private DungeonLogic_V1 dungeonLogic;
     private ShapeRenderer shapeRenderer;
 
     @Override
     public void create() {
         shapeRenderer = new ShapeRenderer();
-        dungeonLogic = new DungeonLogic(25, 50, 200);
+        dungeonLogic = new DungeonLogic_V1(25, 50, 200);
         dungeonLogic.create();
     }
 
