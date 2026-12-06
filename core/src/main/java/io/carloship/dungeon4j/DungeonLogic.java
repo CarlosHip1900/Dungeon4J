@@ -110,6 +110,10 @@ public class DungeonLogic {
         }
     }
 
+    public enum Side {
+        LEFT, RIGHT, TOP, BOTTOM
+    }
+
     private void createGateAndDoors(Room a, Room b) {
         Vector2 start = a.getCenter();
         Vector2 end = b.getCenter();
@@ -117,23 +121,52 @@ public class DungeonLogic {
 
         gateArray.add(new Gate(a, b, start, corner, end));
 
-        doorArray.add(calculateEdgeDoor(a, corner));
-        doorArray.add(calculateEdgeDoor(b, corner));
+        Side sideA;
+        Side sideB;
+
+        if (Math.abs(end.x - start.x) < 0.01f) {
+            sideA = (end.y >= start.y) ? Side.TOP : Side.BOTTOM;
+            sideB = (sideA == Side.TOP) ? Side.BOTTOM : Side.TOP;
+        } else if (Math.abs(end.y - start.y) < 0.01f) {
+            sideA = (end.x >= start.x) ? Side.RIGHT : Side.LEFT;
+            sideB = (sideA == Side.RIGHT) ? Side.LEFT : Side.RIGHT;
+        } else {
+            sideA = (corner.x >= start.x) ? Side.RIGHT : Side.LEFT;
+            sideB = (end.y >= corner.y) ? Side.BOTTOM : Side.TOP;
+        }
+
+        doorArray.add(createDoorOnSide(a, sideA, corner));
+        doorArray.add(createDoorOnSide(b, sideB, corner));
     }
 
-    private Door calculateEdgeDoor(Room room, Vector2 target) {
-        Vector2 center = room.getCenter();
+    private Door createDoorOnSide(Room room, Side side, Vector2 corridorRef) {
         float half = room.getSize() / 2f;
-        float dx = target.x - center.x;
-        float dy = target.y - center.y;
+        Vector2 center = room.getCenter();
+        float margin = 8f;
 
-        if (Math.abs(dx) > Math.abs(dy)) {
-            float doorX = center.x + Math.signum(dx) * half;
-            return new Door(room, doorX, center.y);
-        } else {
-            float doorY = center.y + Math.signum(dy) * half;
-            return new Door(room, center.x, doorY);
-        }
+        return switch (side) {
+            case LEFT -> {
+                float y = clamp(corridorRef.y, room.getStartY() + margin, room.getStartY() + room.getSize() - margin);
+                yield new Door(center.x - half, y);
+            }
+            case RIGHT -> {
+                float y = clamp(corridorRef.y, room.getStartY() + margin, room.getStartY() + room.getSize() - margin);
+                yield new Door(center.x + half, y);
+            }
+            case BOTTOM -> {
+                float x = clamp(corridorRef.x, room.getStartX() + margin, room.getStartX() + room.getSize() - margin);
+                yield new Door(x, center.y - half);
+            }
+            default -> {
+                float x = clamp(corridorRef.x, room.getStartX() + margin, room.getStartX() + room.getSize() - margin);
+                yield new Door(x, center.y + half);
+            }
+        };
+    }
+
+    private float clamp(float val, float min, float max) {
+        if (min > max) return (min + max) / 2f;
+        return Math.clamp(max, min, val);
     }
 
     public void render(ShapeRenderer sr) {
@@ -151,8 +184,8 @@ public class DungeonLogic {
             sr.rect(room.getStartX(), room.getStartY(), room.getSize(), room.getSize());
         }
 
-        sr.setColor(Color.YELLOW);
-        float doorSize = 4f;
+        sr.setColor(Color.BLACK);
+        float doorSize = 8f;
         var dcv = doorSize / 2f;
         for (Door door : doorArray) {
             var x = door.x - dcv;
@@ -189,7 +222,6 @@ public class DungeonLogic {
     @Getter
     @AllArgsConstructor
     public static class Door {
-        private Room room;
         private float x;
         private float y;
     }

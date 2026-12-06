@@ -15,7 +15,7 @@ public class Dungeon4J extends ApplicationAdapter {
     @Override
     public void create() {
         shapeRenderer = new ShapeRenderer();
-        dungeonLogic = new DungeonLogic(100, 1, 200);
+        dungeonLogic = new DungeonLogic(25, 50, 200);
         dungeonLogic.create();
     }
 
